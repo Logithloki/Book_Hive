@@ -1,16 +1,28 @@
-# book_store
+# BookHive
 
-A new Flutter project.
+Discover. Read. Exchange.
 
-## Getting Started
+BookHive is a Flutter book marketplace for readers in Sri Lanka. The client uses Provider with a Laravel 12 API. The backend stores accounts and Sanctum tokens in SQL and keeps listings and cart data in MongoDB.
 
-This project is a starting point for a Flutter application.
+![BookHive onboarding in a desktop browser](docs/screenshots/bookhive-onboarding-desktop.png)
 
-A few resources to get you started if this is your first Flutter project:
+[Phone-sized dark-mode screenshot](docs/screenshots/bookhive-onboarding-mobile.png)
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Development
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+1. Use Flutter 3.50.3 for the current branch and install the Android SDK if building an APK.
+2. Set up the [Laravel backend](https://github.com/Logithloki/Book_Store) with isolated development databases and HTTPS. Set `BOOKHIVE_WEB_ORIGINS` on the API to the HTTPS origins allowed to run the browser client.
+3. Run `flutter pub get`. Set `API_BASE_URL` to your verified HTTPS Laravel URL ending in `/api` and pass it as a Dart define.
+
+```powershell
+flutter run --dart-define="API_BASE_URL=$env:API_BASE_URL"
+flutter analyze
+flutter test
+flutter build web --release --dart-define="API_BASE_URL=$env:API_BASE_URL"
+```
+
+The API address is public build configuration. Keep database credentials, signing keys, and deployment secrets on their respective hosts.
+
+The [project audit](docs/PROJECT_AUDIT.md) records the baseline repositories, API gaps, and remaining verification. Browser sign-in is scoped to the current tab session and requires sign-in again after a page reload.
+
+**Author** Logith Sivakumar

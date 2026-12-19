@@ -1,26 +1,24 @@
 import 'package:book_store/models/book.dart';
 import 'package:book_store/view/screens/get_started.dart';
+import 'package:book_store/view/screens/home.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter/scheduler.dart';
-
-// Import your theme manager
+import 'package:book_store/services/auth_service.dart';
 import 'package:book_store/themes/theme_manager.dart';
 
 final List<Book> cartManager = []; // Global cart list
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Create the theme manager
-  final themeManager = ThemeManager();
-
-  // Start listening for system theme changes
-  themeManager.listenToSystemThemeChanges();
+  try {
+    await AuthService.removeLegacyToken();
+  } on Exception {
+    // Launch still works on browsers that disallow local storage.
+  }
 
   runApp(
     ChangeNotifierProvider(
-      create: (_) => themeManager,
+      create: (_) => ThemeManager(),
       child: const MyApp(),
     ),
   );
@@ -35,57 +33,48 @@ class MyApp extends StatelessWidget {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Book Hive',
-      theme: themeManager.currentTheme,
-      home: const GetStarted(),
+      title: 'BookHive',
+      theme: ThemeManager.lightTheme,
+      darkTheme: ThemeManager.darkTheme,
+      themeMode: themeManager.mode,
+      home: const _SessionGate(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
+class _SessionGate extends StatefulWidget {
+  const _SessionGate();
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<_SessionGate> createState() => _SessionGateState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
+class _SessionGateState extends State<_SessionGate> {
+  late final Future<bool> _session = AuthService.isLoggedIn();
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            const Text(
-              'You have pushed the button this many times:',
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+        future: _session,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.done) {
+            return snapshot.data == true ? const Home() : const GetStarted();
+          }
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.auto_stories_outlined, size: 40),
+                  const SizedBox(height: 16),
+                  Text('BookHive',
+                      style: Theme.of(context).textTheme.headlineMedium),
+                  const SizedBox(height: 24),
+                  const CircularProgressIndicator(
+                      semanticsLabel: 'Starting BookHive'),
+                ],
+              ),
             ),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
-    );
-  }
+          );
+        },
+      );
 }

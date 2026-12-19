@@ -1,153 +1,94 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-class ThemeManager with ChangeNotifier {
-  // Define themes with accessibility in mind
-  static final ThemeData lightTheme = ThemeData(
-    brightness: Brightness.light,
-    primarySwatch: Colors.orange,
-    scaffoldBackgroundColor: Colors.white,
-    appBarTheme: const AppBarTheme(
-      backgroundColor: Colors.white,
-      foregroundColor: Colors
-          .black87, // Slightly softer than pure black for better readability
-      elevation: 2, // Add some elevation for depth
-    ),
-    textTheme: const TextTheme(
-      bodyLarge: TextStyle(color: Colors.black87, fontSize: 16),
-      bodyMedium: TextStyle(color: Colors.black87, fontSize: 14),
-      titleLarge: TextStyle(
-          color: Colors.black87, fontWeight: FontWeight.bold, fontSize: 20),
-    ),
-    cardTheme: const CardTheme(
-      color: Colors.white,
-      elevation: 4,
-      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
-        textStyle: const TextStyle(fontWeight: FontWeight.bold),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-      ),
-    ),
-    radioTheme: RadioThemeData(
-      fillColor: MaterialStateProperty.all(Colors.orange),
-    ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Colors.orange,
-      foregroundColor: Colors.white, // White text on orange for better contrast
-    ),
-    colorScheme: ColorScheme.light(
-      primary: Colors.orange,
-      secondary: Colors.orangeAccent,
-      onPrimary: Colors.white,
-      onSecondary: Colors.black87,
-      surface: Colors.white,
-      onSurface: Colors.black87,
-      background: Colors.grey[50]!,
-      onBackground: Colors.black87,
-    ),
-  );
+class ThemeManager extends ChangeNotifier {
+  static const primary = Color(0xFF0D5C46);
+  static const secondary = Color(0xFF16765D);
+  static const accent = Color(0xFFE9A23B);
+  static const paper = Color(0xFFFAF9F6);
+  static const ink = Color(0xFF17231E);
+  static const muted = Color(0xFF667085);
+  static const darkBackground = Color(0xFF111916);
+  static const cornerRadius = 16.0;
+  static const displayFont = 'Playfair Display';
 
-  static final ThemeData darkTheme = ThemeData(
-    brightness: Brightness.dark,
-    primarySwatch: Colors.orange,
-    scaffoldBackgroundColor:
-        const Color(0xFF121212), // Material dark theme background
-    appBarTheme: const AppBarTheme(
-      backgroundColor:
-          Color(0xFF1E1E1E), // Slightly lighter than scaffold background
-      foregroundColor: Colors.white,
-      elevation: 2,
-    ),
-    textTheme: const TextTheme(
-      bodyLarge: TextStyle(color: Colors.white, fontSize: 16),
-      bodyMedium: TextStyle(color: Colors.white70, fontSize: 14),
-      titleLarge: TextStyle(
-          color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20),
-    ),
-    cardTheme: const CardTheme(
-      color: Color(0xFF2C2C2C), // Slightly lighter than background for contrast
-      elevation: 4,
-      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor:
-            Colors.orange[700], // Darker orange for better contrast
-        foregroundColor: Colors.white,
-        textStyle: const TextStyle(fontWeight: FontWeight.bold),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-      ),
-    ),
-    radioTheme: RadioThemeData(
-      fillColor: MaterialStateProperty.all(Colors.orangeAccent),
-    ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Colors.orange,
-      foregroundColor: Colors.white,
-    ),
-    colorScheme: ColorScheme.dark(
-      primary: Colors.orange[700]!,
-      secondary: Colors.orangeAccent[400]!,
-      onPrimary: Colors.white,
-      onSecondary: Colors.black,
-      surface: const Color(0xFF2C2C2C),
-      onSurface: Colors.white,
-      background: const Color(0xFF121212),
-      onBackground: Colors.white,
-    ),
-  );
-  // Will store current theme mode
-  bool _isDarkMode = false;
-  // Track if we should follow system or use manual setting
-  bool _followSystem = true;
+  static final ThemeData lightTheme = _buildTheme(Brightness.light);
+  static final ThemeData darkTheme = _buildTheme(Brightness.dark);
 
-  ThemeManager() {
-    // Initialize with system theme
-    _updateThemeFromSystem();
-  }
+  ThemeMode _mode = ThemeMode.system;
 
-  // Get the current theme based on dark mode setting
-  ThemeData get currentTheme => _isDarkMode ? darkTheme : lightTheme;
+  ThemeMode get mode => _mode;
+  bool get followsSystem => _mode == ThemeMode.system;
+  bool get isDarkMode => switch (_mode) {
+        ThemeMode.dark => true,
+        ThemeMode.light => false,
+        ThemeMode.system =>
+          SchedulerBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.dark,
+      };
+  ThemeData get currentTheme => isDarkMode ? darkTheme : lightTheme;
 
-  // Get current dark mode state
-  bool get isDarkMode => _isDarkMode;
-
-  // Get whether we're following system theme
-  bool get followsSystem => _followSystem;
-
-  // Toggle between light and dark theme
   void toggleTheme() {
-    _followSystem = false; // No longer follow system
-    _isDarkMode = !_isDarkMode;
+    _mode = isDarkMode ? ThemeMode.light : ThemeMode.dark;
     notifyListeners();
   }
 
-  // Set theme to match system settings
   void useSystemTheme() {
-    _followSystem = true;
-    _updateThemeFromSystem();
+    _mode = ThemeMode.system;
     notifyListeners();
   }
 
-  // Update theme based on system preference
-  void _updateThemeFromSystem() {
-    var brightness =
-        SchedulerBinding.instance.platformDispatcher.platformBrightness;
-    _isDarkMode = brightness == Brightness.dark;
-    notifyListeners();
-  }
-
-  // Listen for system theme changes
-  void listenToSystemThemeChanges() {
-    SchedulerBinding.instance.platformDispatcher.onPlatformBrightnessChanged =
-        () {
-      if (_followSystem) {
-        _updateThemeFromSystem();
-      }
-    };
+  static ThemeData _buildTheme(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final background = dark ? darkBackground : paper;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: primary,
+      brightness: brightness,
+      primary: dark ? const Color(0xFF91D6BA) : primary,
+      onPrimary: dark ? const Color(0xFF102F23) : Colors.white,
+      secondary: dark ? const Color(0xFF91D6BA) : secondary,
+      onSecondary: dark ? const Color(0xFF102F23) : Colors.white,
+      tertiary: dark ? accent : const Color(0xFF815200),
+      surface: dark ? const Color(0xFF1B2620) : Colors.white,
+      onSurface: dark ? const Color(0xFFF1F3EB) : ink,
+      onSurfaceVariant: dark ? const Color(0xFFBBC9BE) : muted,
+    );
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(cornerRadius),
+    );
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: 'Plus Jakarta Sans',
+      scaffoldBackgroundColor: background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: background,
+        foregroundColor: scheme.onSurface,
+        elevation: 0,
+      ),
+      cardTheme:
+          CardThemeData(color: scheme.surface, elevation: 0, shape: shape),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          shape: shape,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 52),
+          shape: shape,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surface,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(cornerRadius)),
+      ),
+    );
   }
 }

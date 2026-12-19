@@ -1,5 +1,5 @@
 name: book_store
-description: "A new Flutter project."
+description: "A book marketplace for readers in Sri Lanka."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -37,6 +37,7 @@ dependencies:
   permission_handler: ^11.0.1
   http: ^1.4.0
   shared_preferences: ^2.3.3
+  flutter_secure_storage: ^9.2.4
   connectivity_plus: ^5.0.2
   sensors_plus: ^4.0.2
   cached_network_image: ^3.3.1
@@ -74,34 +75,7 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/images/home.jpg
-    - assets/images/logo.jpg
-    - assets/images/login.jpg
-    - assets/images/Macbeth.jpg
-    - assets/images/A Borrowed Path.jpg
-    - assets\images\Beautiful Lies.jpg
-    - assets\images\Echo in time.jpg
-    - assets\images\Hide.webp
-    - assets\images\homepage.jpg
-    - assets\images\Never ending sky.jpg
-    - assets\images\pexels-rafael-cosquiere-1059286-2041540.jpg
-    - assets\images\pexels-technobulka-2908984.jpg
-    - assets\images\regis.jpg
-    - assets\images\Romeo Juliet.jpg
-    - assets\images\soul.jpg
-    - assets\images\Tempest.jpg
-    - assets\images\The Grammar.png
-    - assets\images\The half know.png
-    - assets\images\The Lean Startup.png
-    - assets\images\The Naturalist.jpg
-    - assets\images\The Neon Lawyer.jpg
-    - assets\images\The Plan.png
-    - assets\images\The wide wide sea.jpg
-    - assets\images\To Kill a Mocking bird.png
-    - assets\images\EchoofOldBook.jpg
-    - assets/images/login1.png
-    - assets\images\The House of Lost Secrets.jpg
-    - assets\images\profile.jpg
+    - assets/images/
 
 
   # An image asset can refer to one or more resolution-specific "variants", see
@@ -116,6 +90,12 @@ flutter:
   # list giving the asset and other descriptors for the font. For
   # example:
   fonts:
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: fonts/PlusJakartaSans.ttf
+    - family: Playfair Display
+      fonts:
+        - asset: fonts/PlayfairDisplay.ttf
     - family: Roboto
       fonts:
         - asset: fonts/Roboto-Regular.ttf

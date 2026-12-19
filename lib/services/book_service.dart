@@ -1,14 +1,15 @@
 // ignore_for_file: avoid_print
 
 import 'dart:convert';
-import 'dart:math' as math;
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
+import 'api_config.dart';
 import 'auth_service.dart';
 import 'connectivity_service.dart';
 
 class BookService {
   // Base URL for API
-  static const String baseUrl = 'http://16.171.11.8/api';
+  static String get baseUrl => ApiConfig.baseUrl;
 
   // Valid book types and conditions
   static const List<String> validTypes = ['Sell', 'Rental', 'Exchange'];
@@ -30,6 +31,9 @@ class BookService {
     double? minPrice,
     double? maxPrice,
     String? search,
+    String? type,
+    String? condition,
+    String? sortBy,
     int page = 1,
     int perPage = 20,
   }) async {
@@ -52,6 +56,9 @@ class BookService {
         if (minPrice != null) 'min_price': minPrice.toString(),
         if (maxPrice != null) 'max_price': maxPrice.toString(),
         if (search != null) 'search': search,
+        if (type != null) 'type': type,
+        if (condition != null) 'condition': condition,
+        if (sortBy != null) 'sort_by': sortBy,
         'page': page.toString(),
         'per_page': perPage.toString(),
       };
@@ -59,10 +66,9 @@ class BookService {
       final uri =
           Uri.parse('$baseUrl/books').replace(queryParameters: queryParameters);
 
-      final response = await http.get(
-        uri,
-        headers: await AuthService.getAuthHeaders(),
-      );
+      final response = await http.get(uri, headers: {
+        'Accept': 'application/json',
+      }).timeout(ApiConfig.requestTimeout);
 
       final responseData = jsonDecode(response.body);
 
@@ -70,7 +76,13 @@ class BookService {
         return {
           'success': true,
           'data': responseData['data'],
-          'meta': responseData['meta'],
+          'meta': responseData['meta'] ??
+              {
+                'current_page': responseData['current_page'],
+                'last_page': responseData['last_page'],
+                'total': responseData['total'],
+                'per_page': responseData['per_page'],
+              },
         };
       } else {
         return {
@@ -113,13 +125,10 @@ class BookService {
 
       print('Trying endpoint: $uri');
       final headers = await AuthService.getAuthHeaders();
-      print('Request Headers: $headers');
 
       final response = await http.get(uri, headers: headers);
 
       print('Response Status Code: ${response.statusCode}');
-      print('Response Headers: ${response.headers}');
-      print('Response Body: ${response.body}');
 
       // Check if we received an HTML response instead of JSON
       if (response.body.trim().startsWith('<!DOCTYPE') ||
@@ -192,7 +201,6 @@ class BookService {
         }
       } catch (jsonError) {
         print('JSON parsing error: $jsonError');
-        print('Raw response body: ${response.body}');
         return {
           'success': false,
           'message': 'Failed to parse API response: $jsonError',
@@ -397,99 +405,17 @@ class BookService {
     String? sortBy,
     int page = 1,
     int perPage = 20,
-  }) async {
-    try {
-      // Build query parameters
-      Map<String, String> queryParams = {
-        'search': query,
-        'page': page.toString(),
-        'per_page': perPage.toString(),
-      };
-
-      if (category != null && category.isNotEmpty) {
-        queryParams['category'] = category;
-      }
-      if (minPrice != null) {
-        queryParams['min_price'] = minPrice.toString();
-      }
-      if (maxPrice != null) {
-        queryParams['max_price'] = maxPrice.toString();
-      }
-      if (condition != null && condition.isNotEmpty) {
-        queryParams['condition'] = condition;
-      }
-      if (sortBy != null && sortBy.isNotEmpty) {
-        queryParams['sort_by'] = sortBy;
-      }
-
-      final uri = Uri.parse('$baseUrl/books/search')
-          .replace(queryParameters: queryParams);
-
-      // Print debugging information
-      print('Searching books with URL: $uri');
-
-      final response = await http.get(
-        uri,
-        headers: await AuthService.getAuthHeaders(),
+  }) =>
+      getAllBooks(
+        search: query,
+        category: category,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        condition: condition,
+        sortBy: sortBy,
+        page: page,
+        perPage: perPage,
       );
-
-      print('Response status code: ${response.statusCode}');
-
-      // Check if response is HTML instead of JSON
-      if (response.body.trim().startsWith('<!DOCTYPE') ||
-          response.body.trim().startsWith('<html')) {
-        print(
-            'Received HTML response instead of JSON. Authentication may have failed.');
-        // Try to refresh the token
-        final refreshResult = await AuthService.refreshToken();
-        if (refreshResult['success']) {
-          // Try the request again with the new token
-          return searchBooks(
-            query: query,
-            category: category,
-            minPrice: minPrice,
-            maxPrice: maxPrice,
-            condition: condition,
-            sortBy: sortBy,
-            page: page,
-            perPage: perPage,
-          );
-        } else {
-          return {
-            'success': false,
-            'message': 'Authentication error. Please log in again.',
-            'html_error': true,
-          };
-        }
-      }
-
-      try {
-        final responseData = jsonDecode(response.body);
-        if (response.statusCode == 200) {
-          return {'success': true, 'data': responseData};
-        } else {
-          return {
-            'success': false,
-            'message': responseData['message'] ?? 'Failed to search books',
-          };
-        }
-      } catch (jsonError) {
-        print('JSON parsing error: $jsonError');
-        print(
-            'Response body start: ${response.body.substring(0, math.min(response.body.length, 500))}');
-        return {
-          'success': false,
-          'message': 'Failed to parse response: $jsonError',
-        };
-      }
-    } catch (e) {
-      print('Network error in searchBooks: $e');
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
-    }
-  }
 
   // Get books by category
   static Future<Map<String, dynamic>> getBooksByCategory({
@@ -683,55 +609,30 @@ class BookService {
     int page = 1,
     int perPage = 20,
     int? limit,
-  }) async {
-    try {
-      Map<String, String> queryParams = {
-        'page': page.toString(),
-        'per_page': (limit ?? perPage).toString(),
-        'type': 'Rental'
-      };
-
-      final uri = Uri.parse('$baseUrl/books/rental')
-          .replace(queryParameters: queryParams);
-      final response = await http.get(
-        uri,
-        headers: await AuthService.getAuthHeaders(),
-      );
-
-      final responseData = jsonDecode(response.body);
-
-      if (response.statusCode == 200) {
-        return {'success': true, 'data': responseData};
-      } else {
-        return {
-          'success': false,
-          'message': responseData['message'] ?? 'Failed to fetch rental books',
-        };
-      }
-    } catch (e) {
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
-    }
-  }
+  }) =>
+      getAllBooks(type: 'Rental', page: page, perPage: limit ?? perPage);
 
   // Upload book image
   static Future<Map<String, dynamic>> uploadBookImage({
-    required dynamic bookId, // Can be int or String
-    required String imagePath,
+    required String bookId,
+    required Uint8List bytes,
+    required String filename,
   }) async {
+    final client = http.Client();
     try {
-      var request = http.MultipartRequest(
+      final request = http.MultipartRequest(
         'POST',
-        Uri.parse('$baseUrl/books/$bookId/image'),
-      );
+        Uri.parse('$baseUrl/books/${Uri.encodeComponent(bookId)}/image'),
+      )..followRedirects = false;
 
       request.headers.addAll(await AuthService.getAuthHeaders());
-      request.files.add(await http.MultipartFile.fromPath('image', imagePath));
+      request.files.add(
+          http.MultipartFile.fromBytes('image', bytes, filename: filename));
 
-      var streamedResponse = await request.send();
-      var response = await http.Response.fromStream(streamedResponse);
+      final response = await client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(ApiConfig.requestTimeout);
       final responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
@@ -746,11 +647,13 @@ class BookService {
           'message': responseData['message'] ?? 'Failed to upload image',
         };
       }
-    } catch (e) {
+    } on Exception {
       return {
         'success': false,
-        'message': 'Network error: $e',
+        'message': 'Could not upload the cover. Please try again.',
       };
+    } finally {
+      client.close();
     }
   }
 }

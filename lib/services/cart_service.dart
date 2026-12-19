@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'api_config.dart';
 import 'auth_service.dart';
 import 'connectivity_service.dart';
 
 class CartService {
   // Base URL for API
-  static const String baseUrl = 'http://16.171.11.8/api';
+  static String get baseUrl => ApiConfig.baseUrl;
 
   // Get cart items with totals
   static Future<Map<String, dynamic>> getCart() async {

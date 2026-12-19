@@ -175,7 +175,6 @@ class _SearchPageState extends State<SearchPage> {
 
   void _initializeBooks() async {
     try {
-      // Load books from the correct API endpoint: http://16.171.11.8/api/books
       // Load more books initially to have a good selection
       final response = await Book.getAllBooksAsync(page: 1, perPage: 20);
       if (response['success'] == true && response['data'] != null) {
@@ -257,7 +256,7 @@ class _SearchPageState extends State<SearchPage> {
           shakeCount = 0;
         }
       }
-    });
+    }, onError: (Object _) {}, cancelOnError: true);
   }
 
   void _goToNextPage() {

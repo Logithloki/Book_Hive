@@ -1,5 +1,6 @@
 // ignore_for_file: avoid_print
 
+import '../services/api_config.dart';
 import '../services/book_service.dart';
 
 class Book {
@@ -28,39 +29,8 @@ class Book {
   int get numberOfPages => pages;
   String get forWhat => type;
   String get coverUrl {
-    // Debug print to see what we're getting
-    print('DEBUG - Book.coverUrl: image="$image", cover="$cover"');
-
-    String imageUrl = image ?? cover;
-
-    // Return empty string for empty, null, or local file paths
-    if (imageUrl.isEmpty ||
-        imageUrl == 'null' ||
-        imageUrl.startsWith('file://') ||
-        imageUrl.startsWith('/data/')) {
-      print('DEBUG - Book.coverUrl: Returning empty - imageUrl="$imageUrl"');
-      return '';
-    }
-
-    // If it's already a complete URL, return as is
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      print('DEBUG - Book.coverUrl: Returning existing URL - "$imageUrl"');
-      return imageUrl;
-    }
-
-    // Build full URL for relative paths
-    String fullUrl;
-    if (imageUrl.startsWith('/storage/')) {
-      fullUrl = 'http://16.171.11.8$imageUrl';
-    } else if (imageUrl.startsWith('covers/')) {
-      fullUrl = 'http://16.171.11.8/storage/$imageUrl';
-    } else {
-      // Assume it's just a filename
-      fullUrl = 'http://16.171.11.8/storage/covers/$imageUrl';
-    }
-
-    print('DEBUG - Book.coverUrl: Built URL - "$fullUrl"');
-    return fullUrl;
+    final uploadedCover = ApiConfig.coverUrl(image);
+    return uploadedCover.isEmpty ? ApiConfig.coverUrl(cover) : uploadedCover;
   }
 
   // Define fillable properties according to your database schema

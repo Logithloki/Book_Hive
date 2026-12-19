@@ -1,9 +1,8 @@
 // ignore_for_file: prefer_const_constructors
 
 import 'package:flutter/material.dart';
-import 'dart:io'; // For image handling
-import 'package:image_picker/image_picker.dart';
 import '../../services/book_service.dart';
+import '../widgets/cover_picker.dart';
 
 class AddBookPage extends StatefulWidget {
   const AddBookPage({super.key});
@@ -14,8 +13,7 @@ class AddBookPage extends StatefulWidget {
 
 class _AddBookPageState extends State<AddBookPage> {
   final _formKey = GlobalKey<FormState>();
-  final ImagePicker _picker = ImagePicker();
-  File? _image;
+  PickedCover? _image;
   String _title = '';
   String _author = '';
   String _category = 'Fiction'; // Default value
@@ -70,7 +68,7 @@ class _AddBookPageState extends State<AddBookPage> {
             bookData['rental_days'] = null;
             bookData['exchange_category'] = null;
             break;
-          case 'Rent':
+          case 'Rental':
             bookData['price'] = 0.0;
             bookData['rental_days'] = _rentalDays;
             bookData['exchange_category'] = null;
@@ -98,33 +96,26 @@ class _AddBookPageState extends State<AddBookPage> {
         );
 
         if (result['success'] == true) {
-          // If book was created successfully and user selected an image, upload it
-          if (_image != null && result['data'] != null) {
-            final bookId =
-                result['data']['id'] ?? result['data']['book']?['id'];
-            if (bookId != null) {
-              try {
-                final imageResult = await BookService.uploadBookImage(
-                  bookId: int.parse(bookId.toString()),
-                  imagePath: _image!.path,
-                );
-
-                if (imageResult['success'] != true) {
-                  print('Image upload failed: ${imageResult['message']}');
-                  // Don't show error to user since book was created successfully
-                }
-              } catch (e) {
-                print('Error uploading image: $e');
-                // Don't show error to user since book was created successfully
-              }
-            }
+          var coverSaved = true;
+          final image = _image;
+          if (image != null) {
+            final book = result['data']?['book'];
+            final bookId = book?['id'] ?? book?['_id'];
+            coverSaved = bookId != null &&
+                (await BookService.uploadBookImage(
+                      bookId: bookId.toString(),
+                      bytes: image.bytes,
+                      filename: image.name,
+                    ))['success'] ==
+                    true;
           }
 
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Book added successfully!'),
-              backgroundColor: Colors.green,
+            SnackBar(
+              content: Text(coverSaved
+                  ? 'Book published.'
+                  : 'Book published. Add the cover from your profile.'),
             ),
           );
           Navigator.pop(context);
@@ -179,11 +170,10 @@ class _AddBookPageState extends State<AddBookPage> {
                     Center(
                       child: GestureDetector(
                         onTap: () async {
-                          final XFile? image = await _picker.pickImage(
-                              source: ImageSource.gallery);
-                          if (image != null) {
+                          final image = await pickCover(context);
+                          if (image != null && mounted) {
                             setState(() {
-                              _image = File(image.path);
+                              _image = image;
                             });
                           }
                         },
@@ -197,8 +187,8 @@ class _AddBookPageState extends State<AddBookPage> {
                           child: _image != null
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(10),
-                                  child: Image.file(
-                                    _image!,
+                                  child: Image.memory(
+                                    _image!.bytes,
                                     width: 200,
                                     height: 200,
                                     fit: BoxFit.cover,
@@ -392,7 +382,8 @@ class _AddBookPageState extends State<AddBookPage> {
                         const SizedBox(height: 8),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: ['Sell', 'Exchange', 'Rent'].map((option) {
+                          children:
+                              ['Sell', 'Exchange', 'Rental'].map((option) {
                             return RadioListTile<String>(
                               title: Text(option),
                               value: option,
@@ -436,7 +427,7 @@ class _AddBookPageState extends State<AddBookPage> {
                                 _price = double.tryParse(value ?? '0') ?? 0.0;
                               },
                             )
-                          : _for == 'Rent'
+                          : _for == 'Rental'
                               ? TextFormField(
                                   key: const ValueKey('rental'),
                                   decoration: const InputDecoration(

@@ -1,116 +1,177 @@
-// ignore_for_file: prefer_const_constructors
-
-import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
+
+import '../../themes/theme_manager.dart';
 import 'login.dart';
 import 'register.dart';
 
-class GetStarted extends StatelessWidget {
+class GetStarted extends StatefulWidget {
   const GetStarted({super.key});
 
   @override
+  State<GetStarted> createState() => _GetStartedState();
+}
+
+class _GetStartedState extends State<GetStarted> {
+  static const _pages = [
+    (
+      heading: 'Discover your next favourite book.',
+      detail: 'Browse listings from readers across Sri Lanka.',
+      image: 'pexels-rafael-cosquiere-1059286-2041540.jpg',
+    ),
+    (
+      heading: 'Buy, sell and rent books.',
+      detail: 'Find a copy to keep, or give a book from your shelf a new home.',
+      image: 'pexels-technobulka-2908984.jpg',
+    ),
+    (
+      heading: 'Exchange books with your community.',
+      detail: 'Trade a finished read for a story you haven’t read yet.',
+      image: 'homepage.jpg',
+    ),
+  ];
+
+  int _step = 0;
+  bool _showAccountActions = false;
+
+  void _open(Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return 
-    Scaffold(
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final page = _pages[_step];
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
+
+    return Scaffold(
       body: SafeArea(
-        child: Container(
-          width: double.infinity,
-          height: MediaQuery.of(context).size.height,
-          padding: EdgeInsets.symmetric(horizontal: 30, vertical: 50),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              Column(
-                children: <Widget>[
-                  FadeInUp(
-                      duration: Duration(milliseconds: 1000),
-                      child: Text(
-                        "Welcome to Book Hive",
-                        style: TextStyle(
-                            fontFamily: 'Roboto',
-                            fontWeight: FontWeight.w700,
-                            fontSize: 30),
-                      )),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  FadeInUp(
-                      duration: Duration(milliseconds: 1200),
-                      child: Text(
-                        "BookHive is an all-inclusive network for book enthusiasts that links those who want to purchase, sell, rent, or save books for later and exchange.",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Colors.black,
-                            fontFamily: 'Roboto',
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400),
-                      )),
-                ],
+        child: LayoutBuilder(builder: (context, viewport) {
+          final expanded = viewport.maxWidth >= 760;
+          final photo = ClipRRect(
+            borderRadius: BorderRadius.circular(ThemeManager.cornerRadius),
+            child: AnimatedSwitcher(
+              duration: duration,
+              child: Image.asset(
+                'assets/images/${page.image}',
+                key: ValueKey(page.image),
+                width: double.infinity,
+                height: expanded ? 460 : 224,
+                cacheWidth: expanded ? 1080 : 720,
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
               ),
-              FadeInUp(
-                  duration: Duration(milliseconds: 1400),
-                  child: Container(
-                    height: MediaQuery.of(context).size.height / 3,
-                    decoration: BoxDecoration(
-                        image: DecorationImage(
-                            image: AssetImage('assets/images/logo.jpg'))),
-                  )),
-              Column(
-                children: <Widget>[
-                  FadeInUp(
-                      duration: Duration(milliseconds: 1500),
-                      child: MaterialButton(
-                        minWidth: double.infinity,
-                        height: 60,
-                        onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => LoginPage()));
-                        },
-                        shape: RoundedRectangleBorder(
-                            side: BorderSide(color: Colors.black),
-                            borderRadius: BorderRadius.circular(50)),
-                        child: Text(
-                          "Login",
-                          style: TextStyle(
-                              fontFamily: "Roboto",
-                              fontWeight: FontWeight.w600,
-                              fontSize: 18),
+            ),
+          );
+          final content = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Discover. Read. Exchange.',
+                style:
+                    theme.textTheme.labelLarge?.copyWith(color: colors.primary),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _showAccountActions ? 'Welcome to BookHive' : page.heading,
+                style: theme.textTheme.displaySmall?.copyWith(
+                  fontFamily: ThemeManager.displayFont,
+                  fontWeight: FontWeight.w600,
+                  height: 1.13,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                _showAccountActions
+                    ? 'Sign in or create an account to get started.'
+                    : page.detail,
+                style: theme.textTheme.bodyLarge
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
+              const SizedBox(height: 24),
+              if (_showAccountActions) ...[
+                FilledButton(
+                    onPressed: () => _open(const SignupPage()),
+                    child: const Text('Create account')),
+                const SizedBox(height: 8),
+                TextButton(
+                    onPressed: () => _open(const LoginPage()),
+                    child: const Text('Sign in')),
+              ] else ...[
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(_pages.length, (index) {
+                    final selected = index == _step;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: AnimatedContainer(
+                        duration: duration,
+                        height: 6,
+                        width: selected ? 24 : 8,
+                        decoration: BoxDecoration(
+                          color:
+                              selected ? colors.primary : colors.outlineVariant,
+                          borderRadius: BorderRadius.circular(3),
                         ),
-                      )),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  FadeInUp(
-                      duration: Duration(milliseconds: 1500),
-                      child: MaterialButton(
-                        minWidth: double.infinity,
-                        height: 60,
-                        onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => SignupPage()));
-                        },
-                        shape: RoundedRectangleBorder(
-                            side: BorderSide(color: Colors.black),
-                            borderRadius: BorderRadius.circular(50)),
-                        color: Colors.orange,
-                        child: Text(
-                          "Resister",
-                          style: TextStyle(
-                              fontFamily: "Roboto",
-                              fontWeight: FontWeight.w600,
-                              fontSize: 18),
-                        ),
-                      )),
-                ],
-              )
+                      ),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: () => setState(() {
+                    if (_step == _pages.length - 1) {
+                      _showAccountActions = true;
+                    } else {
+                      _step++;
+                    }
+                  }),
+                  child: const Text('Continue'),
+                ),
+              ],
             ],
-          ),
-        ),
+          );
+
+          return SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+                horizontal: expanded ? 48 : 24, vertical: 16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1056),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [
+                      Icon(Icons.auto_stories_outlined,
+                          color: colors.primary, size: 24),
+                      const SizedBox(width: 8),
+                      Text('BookHive',
+                          style: theme.textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      const Spacer(),
+                      if (!_showAccountActions)
+                        TextButton(
+                            onPressed: () =>
+                                setState(() => _showAccountActions = true),
+                            child: const Text('Skip')),
+                    ]),
+                    SizedBox(height: expanded ? 56 : 24),
+                    if (expanded)
+                      Row(children: [
+                        Expanded(flex: 6, child: photo),
+                        const SizedBox(width: 64),
+                        Expanded(flex: 5, child: content),
+                      ])
+                    else ...[photo, const SizedBox(height: 24), content],
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
       ),
     );
   }

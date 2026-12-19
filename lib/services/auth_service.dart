@@ -1,132 +1,63 @@
-// ignore_for_file: avoid_print
-
+import 'dart:async';
 import 'dart:convert';
-import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'connectivity_service.dart';
+
+import 'api_config.dart';
 
 class AuthService {
-  // Base URL for API
-  static const String baseUrl = 'http://16.171.11.8/api';
+  static const _storage = FlutterSecureStorage();
+  static const _publicHeaders = {'Accept': 'application/json'};
+  static String? _browserToken;
 
-  // Save token to shared preferences
+  static String get _tokenKey => 'bookhive.session.${ApiConfig.baseUrl}';
+
+  static Future<void> removeLegacyToken() async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.remove('auth_token');
+  }
+
   static Future<void> saveToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('auth_token', token);
-  }
-
-  // Get token from shared preferences
-  static Future<String?> getToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('auth_token');
-  }
-
-  // Remove token from shared preferences (for logout)
-  static Future<void> removeToken() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('auth_token');
-  }
-
-  // Get authorization headers with token
-  static Future<Map<String, String>> getAuthHeaders() async {
-    final token = await getToken();
-    final headers = {
-      'Content-Type': 'application/json; charset=UTF-8',
-      'Accept': 'application/json',
-      if (token != null) 'Authorization': 'Bearer $token',
-    };
-    print('===== Auth Headers =====');
-    print('Token: ${token?.substring(0, math.min(token.length, 20))}...');
-    print('Headers: $headers');
-    print('========================');
-    return headers;
-  }
-
-  // Login user
-  static Future<Map<String, dynamic>> login(
-      String email, String password) async {
-    try {
-      // Check connectivity before making request
-      final connectivityService = ConnectivityService();
-      final isConnected = await connectivityService.checkConnectivity();
-
-      if (!isConnected) {
-        return {
-          'success': false,
-          'message': connectivityService.getNoConnectivityMessage(),
-          'error_type': 'connectivity',
-        };
-      }
-
-      print('Attempting login to: $baseUrl/login');
-      print('Email: $email');
-
-      final response = await http
-          .post(
-            Uri.parse('$baseUrl/login'),
-            headers: <String, String>{
-              'Content-Type': 'application/json; charset=UTF-8',
-              'Accept': 'application/json',
-              // Add CORS headers for web
-              'Access-Control-Allow-Origin': '*',
-              'Access-Control-Allow-Methods': 'POST, GET, PUT, DELETE, OPTIONS',
-              'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-            },
-            body: jsonEncode(<String, String>{
-              'email': email,
-              'password': password,
-              'device_name': 'flutter-app',
-            }),
-          )
-          .timeout(const Duration(seconds: 30));
-      print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body}');
-
-      final responseData = jsonDecode(response.body);
-
-      if (response.statusCode == 200) {
-        print('Login successful!');
-        // If login is successful, save the token
-        if (responseData['token'] != null) {
-          await saveToken(responseData['token']);
-        }
-        return {
-          'success': true,
-          'message': 'Login successful',
-          'data': responseData
-        };
-      } else {
-        print('Login failed with status: ${response.statusCode}');
-        return {
-          'success': false,
-          'message': responseData['message'] ?? 'Login failed',
-          'errors': responseData['errors'],
-        };
-      }
-    } catch (e) {
-      print('Login error: $e');
-      String errorMessage = 'Network error occurred';
-
-      if (e.toString().contains('ClientException')) {
-        errorMessage =
-            'Unable to connect to server. Please check your internet connection.';
-      } else if (e.toString().contains('TimeoutException')) {
-        errorMessage = 'Request timed out. Please try again.';
-      } else if (e.toString().contains('CORS')) {
-        errorMessage =
-            'CORS error. Please run the app on a mobile device or use a proxy.';
-      }
-
-      return {
-        'success': false,
-        'message': errorMessage,
-        'error_details': e.toString(),
-      };
+    if (kIsWeb) {
+      _browserToken = token;
+    } else {
+      await _storage.write(key: _tokenKey, value: token);
     }
   }
 
-  // Register user
+  static Future<String?> getToken() async {
+    if (!ApiConfig.isConfigured) return null;
+    return kIsWeb ? _browserToken : await _storage.read(key: _tokenKey);
+  }
+
+  static Future<void> removeToken() async {
+    if (kIsWeb) {
+      _browserToken = null;
+    } else if (ApiConfig.isConfigured) {
+      await _storage.delete(key: _tokenKey);
+    }
+  }
+
+  static Future<Map<String, String>> getAuthHeaders() async {
+    final token = await getToken();
+    return {
+      ..._publicHeaders,
+      'Content-Type': 'application/json; charset=UTF-8',
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+  }
+
+  static Future<Map<String, dynamic>> login(String email, String password) {
+    return _postForToken('login', {
+      'email': email,
+      'password': password,
+      'device_name': 'flutter-app',
+    });
+  }
+
   static Future<Map<String, dynamic>> register({
     required String name,
     required String email,
@@ -135,201 +66,145 @@ class AuthService {
     required String phonenumber,
     required String location,
     String deviceName = 'flutter-app',
-  }) async {
-    try {
-      // Check connectivity before making request
-      final connectivityService = ConnectivityService();
-      final isConnected = await connectivityService.checkConnectivity();
-
-      if (!isConnected) {
-        return {
-          'success': false,
-          'message': connectivityService.getNoConnectivityMessage(),
-          'error_type': 'connectivity',
-        };
-      }
-
-      final response = await http.post(
-        Uri.parse('$baseUrl/register'),
-        headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        },
-        body: jsonEncode(<String, dynamic>{
-          'name': name,
-          'email': email,
-          'password': password,
-          'password_confirmation': passwordConfirmation,
-          'phonenumber': phonenumber,
-          'location': location,
-          'device_name': deviceName,
-        }),
-      );
-
-      final responseData = jsonDecode(response.body);
-
-      if (response.statusCode == 201) {
-        // If registration is successful and returns a token
-        if (responseData['token'] != null) {
-          await saveToken(responseData['token']);
-        }
-        return {
-          'success': true,
-          'message': responseData['message'] ?? 'Registration successful',
-          'data': responseData
-        };
-      } else {
-        return {
-          'success': false,
-          'message': responseData['message'] ?? 'Registration failed',
-          'errors': responseData['errors'],
-        };
-      }
-    } catch (e) {
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
-    }
+  }) {
+    return _postForToken('register', {
+      'name': name,
+      'email': email,
+      'password': password,
+      'password_confirmation': passwordConfirmation,
+      'phonenumber': phonenumber,
+      'location': location,
+      'device_name': deviceName,
+    });
   }
 
-  // Get current user profile
-  static Future<Map<String, dynamic>> getUser() async {
-    try {
-      final headers = await getAuthHeaders();
-      final response = await http.get(
-        Uri.parse('$baseUrl/user'),
-        headers: headers,
-      );
+  static Future<Map<String, dynamic>> getUser() =>
+      _request('GET', 'user', authenticated: true);
 
-      final responseData = jsonDecode(response.body);
-
-      if (response.statusCode == 200) {
-        return {'success': true, 'data': responseData};
-      } else {
-        return {
-          'success': false,
-          'message': responseData['message'] ?? 'Failed to get user data',
-        };
-      }
-    } catch (e) {
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
-    }
-  }
-
-  // Get user by ID
   static Future<Map<String, dynamic>> getUserById(String userId) async {
-    try {
-      print('Getting user by ID: $userId');
-      final headers = await getAuthHeaders();
-      final response = await http.get(
-        Uri.parse('$baseUrl/users/$userId'),
-        headers: headers,
-      );
-
-      print('getUserById response status: ${response.statusCode}');
-      print('getUserById response body: ${response.body}');
-
-      final responseData = jsonDecode(response.body);
-
-      if (response.statusCode == 200) {
-        // Check if the response has the expected structure
-        if (responseData['success'] == true && responseData['data'] != null) {
-          print('User data retrieved successfully: ${responseData['data']}');
-          return {'success': true, 'data': responseData['data']};
-        } else {
-          // Handle case where API returns data directly without wrapper
-          print('Direct user data response: $responseData');
-          return {'success': true, 'data': responseData};
-        }
-      } else {
-        return {
-          'success': false,
-          'message': responseData['message'] ?? 'Failed to get user data',
-        };
-      }
-    } catch (e) {
-      print('getUserById error: $e');
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
+    final result = await _request(
+      'GET',
+      'users/${Uri.encodeComponent(userId)}',
+      authenticated: true,
+    );
+    final data = result['data'];
+    if (data is Map<String, dynamic> && data['data'] is Map<String, dynamic>) {
+      result['data'] = data['data'];
     }
+    return result;
   }
 
-  // Refresh token
-  static Future<Map<String, dynamic>> refreshToken() async {
-    try {
-      final headers = await getAuthHeaders();
-      final response = await http.post(
-        Uri.parse('$baseUrl/refresh-token'),
-        headers: headers,
-        body: jsonEncode({'device_name': 'flutter-app'}),
+  static Future<Map<String, dynamic>> refreshToken() => _postForToken(
+        'refresh-token',
+        {'device_name': 'flutter-app'},
+        authenticated: true,
       );
 
-      final responseData = jsonDecode(response.body);
-
-      if (response.statusCode == 200) {
-        // Save the new token
-        if (responseData['token'] != null) {
-          await saveToken(responseData['token']);
-        }
-        return {'success': true, 'data': responseData};
-      } else {
-        return {
-          'success': false,
-          'message': responseData['message'] ?? 'Failed to refresh token',
-        };
-      }
-    } catch (e) {
-      return {
-        'success': false,
-        'message': 'Network error: $e',
-      };
-    }
-  }
-
-  // Logout user
   static Future<Map<String, dynamic>> logout() async {
+    final result = await _request('POST', 'logout', authenticated: true);
+    await removeToken();
+    return {
+      'success': true,
+      'message': result['success'] == true
+          ? result['message']
+          : 'Signed out on this device.',
+    };
+  }
+
+  static Future<bool> isLoggedIn() async => await getToken() != null;
+
+  static Future<Map<String, dynamic>> _postForToken(
+    String path,
+    Map<String, String> body, {
+    bool authenticated = false,
+  }) async {
+    final result = await _request(
+      'POST',
+      path,
+      authenticated: authenticated,
+      body: body,
+    );
+    if (result['success'] != true) return result;
+
+    final token = (result['data'] as Map<String, dynamic>).remove('token');
+    if (token is! String || token.isEmpty) {
+      return _error(
+          'BookHive did not return a valid session. Please try again.');
+    }
     try {
-      final headers = await getAuthHeaders();
-      final response = await http.post(
-        Uri.parse('$baseUrl/logout'),
-        headers: headers,
-      );
+      await saveToken(token);
+    } on Exception {
+      return _error('BookHive could not save your session. Please try again.');
+    }
+    return result;
+  }
 
-      // Remove token regardless of API response
-      await removeToken();
+  static Future<Map<String, dynamic>> _request(
+    String method,
+    String path, {
+    required bool authenticated,
+    Map<String, String>? body,
+  }) async {
+    if (!ApiConfig.isConfigured) {
+      return _error('The BookHive API address is missing from this build.');
+    }
+    final client = http.Client();
+    try {
+      final token = authenticated ? await getToken() : null;
+      if (authenticated && token == null) {
+        return _error('Please sign in to continue.');
+      }
 
-      final responseData = jsonDecode(response.body);
+      final request =
+          http.Request(method, Uri.parse('${ApiConfig.baseUrl}/$path'))
+            ..followRedirects = false
+            ..headers.addAll(_publicHeaders);
+      if (token != null) request.headers['Authorization'] = 'Bearer $token';
+      if (body != null) {
+        request.headers['Content-Type'] = 'application/json; charset=UTF-8';
+        request.body = jsonEncode(body);
+      }
+      final response = await client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(ApiConfig.requestTimeout);
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 401 && authenticated) {
+        if (await getToken() == token) await removeToken();
+        return _error('Your session has expired. Please sign in again.');
+      }
+
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        return _error('BookHive returned an unexpected response.');
+      }
+      final message = decoded['message'];
+      if (response.statusCode >= 200 && response.statusCode < 300) {
         return {
           'success': true,
-          'message': responseData['message'] ?? 'Logged out successfully',
-        };
-      } else {
-        return {
-          'success':
-              true, // Still consider it successful since we removed local token
-          'message': 'Logged out locally',
+          'message': message is String ? message : 'Success',
+          'data': decoded,
         };
       }
-    } catch (e) {
-      // Even if network fails, remove local token
-      await removeToken();
       return {
-        'success': true,
-        'message': 'Logged out locally',
+        ..._error(message is String && response.statusCode < 500
+            ? message
+            : 'BookHive could not complete the request.'),
+        if (response.statusCode == 422) 'errors': decoded['errors'],
       };
+    } on TimeoutException {
+      return _error('The request timed out. Please try again.');
+    } on FormatException {
+      return _error('BookHive returned an unexpected response.');
+    } on Exception {
+      return _error('Could not reach BookHive. Please try again.');
+    } finally {
+      client.close();
     }
   }
 
-  // Check if user is logged in
-  static Future<bool> isLoggedIn() async {
-    final token = await getToken();
-    return token != null;
-  }
+  static Map<String, dynamic> _error(String message) => {
+        'success': false,
+        'message': message,
+      };
 }

@@ -2,7 +2,6 @@
 
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:http/http.dart' as http;
 
 class ConnectivityService {
   static final ConnectivityService _instance = ConnectivityService._internal();
@@ -39,62 +38,13 @@ class ConnectivityService {
     await _updateConnectivityStatus();
   }
 
-  // Update connectivity status with actual internet check
+  // Let the API requests report reachability without probing other websites.
   Future<void> _updateConnectivityStatus() async {
     try {
-      final connectivityResult = await _connectivity.checkConnectivity();
-      print('Connectivity check result: $connectivityResult');
-
-      // Check if we have any connection type
-      final hasConnection = connectivityResult != ConnectivityResult.none;
-
-      if (!hasConnection) {
-        _setConnectivityStatus(false);
-        return;
-      }
-
-      // Test actual internet connectivity
-      final hasInternet = await _checkInternetConnectivity();
-      _setConnectivityStatus(hasInternet);
-    } catch (e) {
-      print('Error checking connectivity: $e');
-      _setConnectivityStatus(false);
-    }
-  }
-
-  // Check actual internet connectivity by making a test request
-  Future<bool> _checkInternetConnectivity() async {
-    try {
-      // Try multiple endpoints for better reliability
-      final endpoints = [
-        'https://www.google.com',
-        'https://dns.google',
-        'https://cloudflare.com',
-      ];
-
-      for (final endpoint in endpoints) {
-        try {
-          final response = await http
-              .head(
-                Uri.parse(endpoint),
-              )
-              .timeout(const Duration(seconds: 5));
-
-          if (response.statusCode == 200) {
-            print('Internet connectivity confirmed via $endpoint');
-            return true;
-          }
-        } catch (e) {
-          print('Failed to connect to $endpoint: $e');
-          continue;
-        }
-      }
-
-      print('No internet connectivity confirmed');
-      return false;
-    } catch (e) {
-      print('Error testing internet connectivity: $e');
-      return false;
+      final result = await _connectivity.checkConnectivity();
+      _setConnectivityStatus(result != ConnectivityResult.none);
+    } on Exception {
+      // Some devices may not provide a network signal.
     }
   }
 
