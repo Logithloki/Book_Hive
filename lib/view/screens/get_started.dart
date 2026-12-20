@@ -5,7 +5,12 @@ import 'login.dart';
 import 'register.dart';
 
 class GetStarted extends StatefulWidget {
-  const GetStarted({super.key});
+  const GetStarted({
+    super.key,
+    this.preview = const bool.fromEnvironment('BOOKHIVE_PREVIEW'),
+  });
+
+  final bool preview;
 
   @override
   State<GetStarted> createState() => _GetStartedState();
@@ -31,7 +36,7 @@ class _GetStartedState extends State<GetStarted> {
   ];
 
   int _step = 0;
-  bool _showAccountActions = false;
+  bool _finishedOnboarding = false;
 
   void _open(Widget screen) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -80,21 +85,35 @@ class _GetStartedState extends State<GetStarted> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 368),
                   child: Text(
-                    _showAccountActions ? 'Welcome to BookHive' : page.heading,
+                    _finishedOnboarding
+                        ? (widget.preview
+                            ? 'BookHive web preview'
+                            : 'Welcome to BookHive')
+                        : page.heading,
                     style: theme.textTheme.displaySmall?.copyWith(height: 1.13),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
               Text(
-                _showAccountActions
-                    ? 'Sign in or create an account to get started.'
+                _finishedOnboarding
+                    ? (widget.preview
+                        ? 'Sign-in and the book catalog will be available when the BookHive API is connected.'
+                        : 'Sign in or create an account to get started.')
                     : page.detail,
                 style: theme.textTheme.bodyLarge
                     ?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 24),
-              if (_showAccountActions) ...[
+              if (_finishedOnboarding && widget.preview)
+                FilledButton(
+                  onPressed: () => setState(() {
+                    _step = 0;
+                    _finishedOnboarding = false;
+                  }),
+                  child: const Text('Restart onboarding'),
+                )
+              else if (_finishedOnboarding) ...[
                 FilledButton(
                     onPressed: () => _open(const SignupPage()),
                     child: const Text('Create account')),
@@ -126,7 +145,7 @@ class _GetStartedState extends State<GetStarted> {
                 FilledButton(
                   onPressed: () => setState(() {
                     if (_step == _pages.length - 1) {
-                      _showAccountActions = true;
+                      _finishedOnboarding = true;
                     } else {
                       _step++;
                     }
@@ -154,10 +173,10 @@ class _GetStartedState extends State<GetStarted> {
                           style: theme.textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.w800)),
                       const Spacer(),
-                      if (!_showAccountActions)
+                      if (!_finishedOnboarding)
                         TextButton(
                             onPressed: () =>
-                                setState(() => _showAccountActions = true),
+                                setState(() => _finishedOnboarding = true),
                             child: const Text('Skip')),
                     ]),
                     SizedBox(height: expanded ? 56 : 24),

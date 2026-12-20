@@ -25,6 +25,10 @@ flutter build web --release --dart-define="API_BASE_URL=$env:API_BASE_URL"
 
 The API address is public build configuration. Keep database credentials, signing keys, and deployment secrets on their respective hosts.
 
+The Vercel build runs `scripts/build-web.sh`. Set the `API_BASE_URL` build variable to enable account and catalog flows. A build without it opens the public onboarding preview.
+
 The [project audit](docs/PROJECT_AUDIT.md) records the baseline repositories, API gaps, and remaining verification. Browser sign-in is scoped to the current tab session and requires sign-in again after a page reload.
+
+The [change summary](docs/CHANGE_SUMMARY.md) lists new files and explains the main frontend and API changes.
 
 **Author** Logith Sivakumar

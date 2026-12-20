@@ -1,5 +1,6 @@
 import 'package:book_store/main.dart';
 import 'package:book_store/themes/theme_manager.dart';
+import 'package:book_store/view/screens/get_started.dart';
 import 'package:book_store/view/screens/login.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,5 +49,25 @@ void main() {
 
     expect(find.byType(LoginPage), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('public preview finishes without collecting sign-in information',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeManager.lightTheme,
+        home: const GetStarted(preview: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('BookHive web preview'), findsOneWidget);
+    expect(find.text('Create account'), findsNothing);
+    expect(find.text('Sign in'), findsNothing);
+    await tester.tap(find.text('Restart onboarding'));
+    await tester.pumpAndSettle();
+    expect(find.text('Discover your next favourite book.'), findsOneWidget);
   });
 }
