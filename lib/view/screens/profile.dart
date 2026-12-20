@@ -293,6 +293,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Widget _buildProfileForm(
       BuildContext context, Map<String, dynamic> userData) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return SingleChildScrollView(
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 40),
@@ -317,10 +319,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     duration: Duration(milliseconds: 1200),
                     child: Text(
                       "Edit Profile",
-                      style: TextStyle(
-                          fontFamily: 'Roboto',
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold),
+                      style: theme.textTheme.headlineSmall,
                     ),
                   ),
                   SizedBox(height: 10),
@@ -467,14 +466,14 @@ class _ProfilePageState extends State<ProfilePage> {
                         _showSaveSuccessDialog();
                       }
                     },
-                    color: Colors.orangeAccent,
+                    color: colors.primary,
+                    textColor: colors.onPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(50)),
                     child: Text(
                       "Save Changes",
                       style: TextStyle(
-                          fontFamily: 'Roboto',
                           fontWeight: FontWeight.w600,
                           fontSize: 18),
                     ),
@@ -496,7 +495,6 @@ class _ProfilePageState extends State<ProfilePage> {
                         'Log out',
                         style: TextStyle(
                             color: Colors.red,
-                            fontFamily: 'Roboto',
                             fontWeight: FontWeight.w400,
                             fontSize: 16),
                       ),
@@ -548,7 +546,6 @@ class _ProfilePageState extends State<ProfilePage> {
             const Text(
               "Your Books",
               style: TextStyle(
-                  fontFamily: 'Roboto',
                   fontSize: 20,
                   fontWeight: FontWeight.w900),
             ),
@@ -651,9 +648,6 @@ class _ProfilePageState extends State<ProfilePage> {
                                       }
                                     },
                                     child: Text('Edit'),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.orangeAccent,
-                                    ),
                                   ),
                                 ),
                               ],

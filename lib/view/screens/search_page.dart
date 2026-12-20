@@ -280,7 +280,6 @@ class _SearchPageState extends State<SearchPage> {
         content: Text(
             'Page ${currentPage + 1} of ${(_filteredBooks.length / booksPerPage).ceil()}'),
         duration: Duration(seconds: 1),
-        backgroundColor: Colors.orange,
       ),
     );
   }
@@ -330,6 +329,7 @@ class _SearchPageState extends State<SearchPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     int totalPages = (_filteredBooks.length / booksPerPage).ceil();
     if (totalPages == 0) totalPages = 1;
 
@@ -351,11 +351,11 @@ class _SearchPageState extends State<SearchPage> {
                 children: [
                   DrawerHeader(
                     decoration: BoxDecoration(
-                      color: Colors.orange,
+                      color: colors.primaryContainer,
                     ),
                     child: Text(
                       'Navigation Menu',
-                      style: TextStyle(color: Colors.white, fontSize: 24),
+                      style: TextStyle(color: colors.onPrimaryContainer, fontSize: 24),
                     ),
                   ),
                   if (selectedIndex == 0)
@@ -411,7 +411,7 @@ class _SearchPageState extends State<SearchPage> {
                     focusNode: _searchFocusNode,
                     decoration: InputDecoration(
                       hintText: 'Search books by title, author, category...',
-                      prefixIcon: Icon(Icons.search, color: Colors.orange),
+                      prefixIcon: Icon(Icons.search, color: colors.primary),
                       suffixIcon: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -423,7 +423,7 @@ class _SearchPageState extends State<SearchPage> {
                           IconButton(
                             icon: Icon(
                               _isListening ? Icons.mic : Icons.mic_none,
-                              color: _isListening ? Colors.red : Colors.orange,
+                              color: _isListening ? Colors.red : colors.primary,
                             ),
                             onPressed: _startVoiceSearch,
                           ),
@@ -431,14 +431,14 @@ class _SearchPageState extends State<SearchPage> {
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(25),
-                        borderSide: BorderSide(color: Colors.orange),
+                        borderSide: BorderSide(color: colors.primary),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(25),
-                        borderSide: BorderSide(color: Colors.orange, width: 2),
+                        borderSide: BorderSide(color: colors.primary, width: 2),
                       ),
                       filled: true,
-                      fillColor: Colors.orange.withOpacity(0.1),
+                      fillColor: colors.surfaceContainer,
                     ),
                   ),
                 ),
@@ -457,7 +457,7 @@ class _SearchPageState extends State<SearchPage> {
                     'Found ${_filteredBooks.length} books for "$_searchQuery"',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey[600],
+                      color: colors.onSurfaceVariant,
                       fontStyle: FontStyle.italic,
                     ),
                   ),
@@ -468,7 +468,7 @@ class _SearchPageState extends State<SearchPage> {
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         valueColor:
-                            AlwaysStoppedAnimation<Color>(Colors.orange),
+                            AlwaysStoppedAnimation<Color>(colors.primary),
                       ),
                     ),
                 ],
@@ -514,7 +514,7 @@ class _SearchPageState extends State<SearchPage> {
                               : 'No books found for "$_searchQuery"',
                           style: TextStyle(
                             fontSize: 18,
-                            color: Colors.grey[600],
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                         if (_searchQuery.isNotEmpty) ...[
@@ -611,7 +611,7 @@ class _SearchPageState extends State<SearchPage> {
           Container(
             padding: EdgeInsets.all(16.0),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.surface,
               boxShadow: [
                 BoxShadow(
                   color: Colors.grey.withOpacity(0.2),
@@ -632,14 +632,14 @@ class _SearchPageState extends State<SearchPage> {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.orange,
+                        color: colors.primary,
                       ),
                     ),
                     Row(
                       children: [
                         Icon(
                           Icons.phone_android,
-                          color: Colors.grey[600],
+                          color: colors.onSurfaceVariant,
                           size: 20,
                         ),
                         SizedBox(width: 4),
@@ -647,7 +647,7 @@ class _SearchPageState extends State<SearchPage> {
                           'Shake to navigate',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey[600],
+                            color: colors.onSurfaceVariant,
                             fontStyle: FontStyle.italic,
                           ),
                         ),
@@ -666,8 +666,8 @@ class _SearchPageState extends State<SearchPage> {
                       Container(
                         decoration: BoxDecoration(
                           color: currentPage > 0
-                              ? Colors.orange
-                              : Colors.grey.shade300,
+                              ? colors.primary
+                              : colors.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: IconButton(
@@ -680,7 +680,7 @@ class _SearchPageState extends State<SearchPage> {
                               : null,
                           icon: Icon(
                             Icons.arrow_back_ios,
-                            color: currentPage > 0 ? Colors.white : Colors.grey,
+                            color: currentPage > 0 ? colors.onPrimary : colors.onSurfaceVariant,
                             size: 18,
                           ),
                         ),
@@ -718,7 +718,7 @@ class _SearchPageState extends State<SearchPage> {
                               },
                               style: TextButton.styleFrom(
                                 backgroundColor: currentPage == pageIndex
-                                    ? Colors.orange
+                                    ? colors.primary
                                     : Colors.transparent,
                                 padding: EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 8),
@@ -726,8 +726,8 @@ class _SearchPageState extends State<SearchPage> {
                                   borderRadius: BorderRadius.circular(8),
                                   side: BorderSide(
                                     color: currentPage == pageIndex
-                                        ? Colors.orange
-                                        : Colors.grey.shade300,
+                                        ? colors.primary
+                                        : colors.outlineVariant,
                                   ),
                                 ),
                               ),
@@ -735,8 +735,8 @@ class _SearchPageState extends State<SearchPage> {
                                 '${pageIndex + 1}',
                                 style: TextStyle(
                                   color: currentPage == pageIndex
-                                      ? Colors.white
-                                      : Colors.black87,
+                                      ? colors.onPrimary
+                                      : colors.onSurface,
                                   fontWeight: currentPage == pageIndex
                                       ? FontWeight.bold
                                       : FontWeight.normal,
@@ -752,7 +752,7 @@ class _SearchPageState extends State<SearchPage> {
                           margin: EdgeInsets.symmetric(horizontal: 8),
                           child: Text('...',
                               style: TextStyle(
-                                  color: Colors.grey[600], fontSize: 16)),
+                                  color: colors.onSurfaceVariant, fontSize: 16)),
                         ),
 
                       SizedBox(width: 8),
@@ -761,8 +761,8 @@ class _SearchPageState extends State<SearchPage> {
                       Container(
                         decoration: BoxDecoration(
                           color: currentPage < totalPages - 1
-                              ? Colors.orange
-                              : Colors.grey.shade300,
+                              ? colors.primary
+                              : colors.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: IconButton(
@@ -781,8 +781,8 @@ class _SearchPageState extends State<SearchPage> {
                           icon: Icon(
                             Icons.arrow_forward_ios,
                             color: currentPage < totalPages - 1
-                                ? Colors.white
-                                : Colors.grey,
+                                ? colors.onPrimary
+                                : colors.onSurfaceVariant,
                             size: 18,
                           ),
                         ),
@@ -804,8 +804,8 @@ class _SearchPageState extends State<SearchPage> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: currentPage == index
-                              ? Colors.orange
-                              : Colors.grey[300],
+                              ? colors.primary
+                              : colors.outlineVariant,
                         ),
                       );
                     }),

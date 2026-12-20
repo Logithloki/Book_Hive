@@ -18,10 +18,7 @@ class BookSection extends StatelessWidget {
         children: <Widget>[
           Text(
             title,
-            style: const TextStyle(
-                fontSize: 22,
-                fontFamily: "Roboto",
-                fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: 10),
           SizedBox(

@@ -7,6 +7,7 @@ class AboutPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('About Us'),
@@ -24,11 +25,8 @@ class AboutPage extends StatelessWidget {
                   // Title
                   Text(
                     'About Us',
-                    style: TextStyle(
-                      fontFamily: 'Roboto',
-                      fontSize: 30,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.orange,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: theme.colorScheme.primary,
                     ),
                   ),
                   SizedBox(height: 20),
@@ -55,12 +53,7 @@ class AboutPage extends StatelessWidget {
                               flex: 6,
                               child: Text(
                                 "Welcome to BookHive, your ultimate platform for discovering, sharing, and trading books! At BookHive, we connect book lovers, making it easy to buy, sell, trade, or rent books while promoting sustainability through reuse. Our platform caters to all readers, from casual enthusiasts to collectors, offering a wide range of books across genres. With a subscription model for sellers and renters, we provide a fair, transparent, and user-friendly marketplace to keep books circulating and accessible.\n\nJoin BookHive to be part of a thriving community where stories are shared, knowledge is passed on, and the love for books continues to grow!",
-                                style: TextStyle(
-                                  fontFamily: 'Roboto',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w400,
-                                  color: Colors.black,
-                                ),
+                                style: theme.textTheme.bodyLarge,
                                 textAlign: TextAlign.left,
                               ),
                             ),
@@ -84,12 +77,7 @@ class AboutPage extends StatelessWidget {
                             // Description
                             Text(
                               "Welcome to BookHive, your ultimate platform for discovering, sharing, and trading books! At BookHive, we connect book lovers, making it easy to buy, sell, trade, or rent books while promoting sustainability through reuse. Our platform caters to all readers, from casual enthusiasts to collectors, offering a wide range of books across genres. With a subscription model for sellers and renters, we provide a fair, transparent, and user-friendly marketplace to keep books circulating and accessible.\n\nJoin BookHive to be part of a thriving community where stories are shared, knowledge is passed on, and the love for books continues to grow!",
-                              style: TextStyle(
-                                fontFamily: 'Roboto',
-                                fontSize: 16,
-                                fontWeight: FontWeight.w400,
-                                color: Colors.black,
-                              ),
+                              style: theme.textTheme.bodyLarge,
                               textAlign: TextAlign.left,
                             ),
                           ],

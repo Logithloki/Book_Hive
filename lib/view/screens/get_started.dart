@@ -75,12 +75,14 @@ class _GetStartedState extends State<GetStarted> {
                     theme.textTheme.labelLarge?.copyWith(color: colors.primary),
               ),
               const SizedBox(height: 8),
-              Text(
-                _showAccountActions ? 'Welcome to BookHive' : page.heading,
-                style: theme.textTheme.displaySmall?.copyWith(
-                  fontFamily: ThemeManager.displayFont,
-                  fontWeight: FontWeight.w600,
-                  height: 1.13,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 368),
+                  child: Text(
+                    _showAccountActions ? 'Welcome to BookHive' : page.heading,
+                    style: theme.textTheme.displaySmall?.copyWith(height: 1.13),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),

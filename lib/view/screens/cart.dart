@@ -194,6 +194,7 @@ class _CartPageState extends State<CartPage> {
   }
 
   Widget _buildCartContent() {
+    final colors = Theme.of(context).colorScheme;
     if (_isLoading) {
       return const Scaffold(
         body: Center(
@@ -206,8 +207,6 @@ class _CartPageState extends State<CartPage> {
       return Scaffold(
         appBar: AppBar(
           title: const Text('Cart'),
-          backgroundColor: Colors.orange,
-          foregroundColor: Colors.white,
         ),
         body: Center(
           child: Column(
@@ -239,8 +238,6 @@ class _CartPageState extends State<CartPage> {
       return Scaffold(
         appBar: AppBar(
           title: const Text('Cart'),
-          backgroundColor: Colors.orange,
-          foregroundColor: Colors.white,
         ),
         body: const Center(
           child: Column(
@@ -277,8 +274,6 @@ class _CartPageState extends State<CartPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Cart'),
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
       ),
       body: ListView.builder(
         itemCount: _cartItems.length,
@@ -331,16 +326,16 @@ class _CartPageState extends State<CartPage> {
                             'by ${book?.author ?? 'Unknown Author'}',
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey[600],
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'LKR ${book?.price.toStringAsFixed(2) ?? '0.00'}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.green,
+                              color: colors.tertiary,
                             ),
                           ),
                         ],

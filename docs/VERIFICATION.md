@@ -9,7 +9,7 @@ This report covers the initial migration work on `feature/bookhive-2.0`.
 | Flutter tests | Five passed. They cover HTTPS configuration, cover URL handling, a narrow onboarding flow, and navigation to sign-in. |
 | Static analysis | Ran and reported existing lints, including warnings about unused code. |
 | Flutter web release | The JavaScript release build succeeded. A separate WebAssembly compatibility check flagged legacy web imports in dependencies. |
-| Browser screenshots | Verified the first onboarding screen in light mode at 1280 × 800 and dark mode at 390 × 844 in Chrome. [Desktop](screenshots/bookhive-onboarding-desktop.png) and [phone](screenshots/bookhive-onboarding-mobile.png). |
+| Browser screenshots | Verified the first onboarding screen with the plum palette and bundled IBM Plex Sans and Source Serif 4 fonts. Chrome previews cover light mode at 1280 × 800 and dark mode at 390 × 844. [Desktop](screenshots/bookhive-onboarding-desktop.png) and [phone](screenshots/bookhive-onboarding-mobile.png). |
 | Android release | The build stopped after detecting that the host lacks the Android SDK. |
 | Laravel package audit | No advisories were reported for the updated PHP 8.2-compatible lockfile. |
 | Mobile Laravel API tests | Two passed with 15 assertions against in-memory SQLite. They exercise registration, bearer authentication, logout and revocation, and API validation and authorization before catalog access. |

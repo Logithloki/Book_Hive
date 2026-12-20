@@ -107,8 +107,6 @@ class _ConnectivityTestPageState extends State<ConnectivityTestPage>
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Connectivity Test'),
-          backgroundColor: Colors.orange,
-          foregroundColor: Colors.white,
         ),
         body: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -218,10 +216,6 @@ class _ConnectivityTestPageState extends State<ConnectivityTestPage>
                       onPressed: _isLoading ? null : _checkConnectivity,
                       icon: const Icon(Icons.refresh),
                       label: const Text('Refresh'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        foregroundColor: Colors.white,
-                      ),
                     ),
                   ),
                   const SizedBox(width: 10),

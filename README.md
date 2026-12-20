@@ -4,6 +4,8 @@ Discover. Read. Exchange.
 
 BookHive is a Flutter book marketplace for readers in Sri Lanka. The client uses Provider with a Laravel 12 API. The backend stores accounts and Sanctum tokens in SQL and keeps listings and cart data in MongoDB.
 
+The interface pairs a plum and cream palette with IBM Plex Sans for controls and reading text, and Source Serif 4 for editorial headings. Both typefaces ship with the app.
+
 ![BookHive onboarding in a desktop browser](docs/screenshots/bookhive-onboarding-desktop.png)
 
 [Phone-sized dark-mode screenshot](docs/screenshots/bookhive-onboarding-mobile.png)

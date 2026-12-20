@@ -145,13 +145,14 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
   }
 
   Widget _buildContactInfo() {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(top: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.blue.shade50,
+        color: colors.surfaceContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue.shade200),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,12 +160,12 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Contact Information',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue,
+                  color: colors.primary,
                 ),
               ),
               TextButton(
@@ -177,7 +178,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
           if (_ownerInfo != null) ...[
             Row(
               children: [
-                const Icon(Icons.person, color: Colors.blue),
+                Icon(Icons.person, color: colors.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -190,7 +191,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(Icons.phone, color: Colors.blue),
+                Icon(Icons.phone, color: colors.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -204,7 +205,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.email, color: Colors.blue),
+                  Icon(Icons.email, color: colors.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -220,7 +221,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  const Icon(Icons.location_on, color: Colors.blue),
+                  Icon(Icons.location_on, color: colors.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -240,6 +241,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
 
   /// 📱 **Portrait Layout**
   Widget _buildPortraitView(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start, // Left-align text
       children: [
@@ -253,17 +256,15 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
         const SizedBox(height: 10), // Left-aligned Book Details
         Text(
           widget.book.title,
-          style: const TextStyle(
-              fontFamily: 'Roboto', fontSize: 24, fontWeight: FontWeight.w800),
+          style: theme.textTheme.headlineSmall,
         ),
         const SizedBox(height: 5),
 
         Text(
           "LKR ${widget.book.price}",
-          style: const TextStyle(
-              fontFamily: 'Roboto',
+          style: TextStyle(
               fontSize: 18,
-              color: Colors.orange,
+              color: colors.tertiary,
               fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 5),
@@ -271,7 +272,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
         Text(
           "By ${widget.book.author}",
           style: const TextStyle(
-              fontFamily: 'Roboto', fontSize: 17, fontWeight: FontWeight.w700),
+              fontSize: 17, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 10),
 
@@ -280,7 +281,7 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
               ? widget.book.description
               : "No description available.",
           style: const TextStyle(
-              fontFamily: 'Roboto', fontSize: 16, fontWeight: FontWeight.w400),
+              fontSize: 16, fontWeight: FontWeight.w400),
         ),
 
         const SizedBox(height: 16),
@@ -306,8 +307,6 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                     : const Icon(Icons.shopping_cart, size: 18),
                 label: Text(_isAddingToCart ? "Adding..." : "Add to Cart"),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                 ),
@@ -332,8 +331,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                         ? "Hide Contact"
                         : "Contact Info"),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueAccent.shade200,
-                  foregroundColor: Colors.white,
+                  backgroundColor: colors.primaryContainer,
+                  foregroundColor: colors.onPrimaryContainer,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
                 ),
@@ -351,6 +350,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
 
   /// 💻 **Landscape Layout**
   Widget _buildLandscapeView(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Column(
       children: [
         Row(
@@ -375,16 +376,15 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                 children: [
                   Text(
                     widget.book.title,
-                    style: const TextStyle(
-                        fontSize: 24, fontWeight: FontWeight.bold),
+                    style: theme.textTheme.headlineSmall,
                   ),
                   const SizedBox(height: 5),
 
                   Text(
                     "LKR ${widget.book.price}",
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 18,
-                        color: Colors.orange,
+                        color: colors.tertiary,
                         fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 5),
@@ -418,8 +418,6 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                           label: Text(
                               _isAddingToCart ? "Adding..." : "Add to Cart"),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
                           ),
@@ -448,8 +446,8 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                                   ? "Hide"
                                   : "Contact"),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue,
-                            foregroundColor: Colors.white,
+                            backgroundColor: colors.primaryContainer,
+                            foregroundColor: colors.onPrimaryContainer,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
                           ),
@@ -474,10 +472,9 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           "Suggested Books",
-          style: TextStyle(
-              fontFamily: 'Roboto', fontSize: 20, fontWeight: FontWeight.w900),
+          style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 20),
 
@@ -555,7 +552,6 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
                           Text(
                             suggestedBook.title,
                             style: const TextStyle(
-                                fontFamily: 'Roboto',
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500),
                             overflow: TextOverflow.ellipsis,
@@ -583,7 +579,6 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
           Text(
             "$label: ",
             style: const TextStyle(
-              fontFamily: 'Roboto',
               fontSize: 16,
               fontWeight: FontWeight.w600,
             ),
@@ -592,7 +587,6 @@ class _BookDetailsPageState extends State<BookDetailsPage> {
             child: Text(
               value,
               style: const TextStyle(
-                fontFamily: 'Roboto',
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
               ),

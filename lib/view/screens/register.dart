@@ -113,6 +113,8 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -146,8 +148,7 @@ class _SignupPageState extends State<SignupPage> {
                       duration: Duration(milliseconds: 1000),
                       child: Text(
                         "Sign up",
-                        style: TextStyle(
-                            fontSize: 30, fontWeight: FontWeight.bold),
+                        style: theme.textTheme.headlineMedium,
                       ),
                     ),
                     SizedBox(height: 20),
@@ -155,7 +156,9 @@ class _SignupPageState extends State<SignupPage> {
                       duration: Duration(milliseconds: 1200),
                       child: Text(
                         "Create an account, It's free",
-                        style: TextStyle(fontSize: 15, color: Colors.grey[700]),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],
@@ -292,7 +295,8 @@ class _SignupPageState extends State<SignupPage> {
                       minWidth: double.infinity,
                       height: 60,
                       onPressed: _isLoading ? null : _register,
-                      color: Colors.greenAccent,
+                      color: colors.primary,
+                      textColor: colors.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(50)),
@@ -301,7 +305,7 @@ class _SignupPageState extends State<SignupPage> {
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
-                                color: Colors.white,
+                                color: colors.primary,
                                 strokeWidth: 2,
                               ),
                             )
@@ -330,7 +334,6 @@ class _SignupPageState extends State<SignupPage> {
                         child: Text(
                           'Login',
                           style: TextStyle(
-                              fontFamily: 'Roboto',
                               fontWeight: FontWeight.w400,
                               fontSize: 16),
                         ),

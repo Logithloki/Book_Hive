@@ -104,6 +104,7 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: CustomResponsiveAppBar(
         selectedIndex: selectedIndex,
@@ -116,7 +117,7 @@ class _HomeState extends State<Home> {
                   children: [
                     DrawerHeader(
                       decoration: BoxDecoration(
-                        color: Colors.orange,
+                        color: colors.primaryContainer,
                       ),
                       child: FutureBuilder<Map<String, dynamic>>(
                         future: _userDataFuture,
@@ -140,7 +141,7 @@ class _HomeState extends State<Home> {
                                 Text(
                                   'Loading...',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: colors.onPrimaryContainer,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -159,7 +160,7 @@ class _HomeState extends State<Home> {
                                 Text(
                                   'Guest User',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: colors.onPrimaryContainer,
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -168,7 +169,7 @@ class _HomeState extends State<Home> {
                                 Text(
                                   'Error loading profile',
                                   style: TextStyle(
-                                    color: Colors.white70,
+                                    color: colors.onPrimaryContainer,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -190,7 +191,7 @@ class _HomeState extends State<Home> {
                                   Text(
                                     userData['name'] ?? 'Unknown User',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: colors.onPrimaryContainer,
                                       fontSize: 20,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -202,7 +203,7 @@ class _HomeState extends State<Home> {
                                   Text(
                                     userData['email'] ?? 'No email',
                                     style: TextStyle(
-                                      color: Colors.white,
+                                      color: colors.onPrimaryContainer,
                                       fontSize: 14,
                                     ),
                                     textAlign: TextAlign.center,
@@ -225,7 +226,7 @@ class _HomeState extends State<Home> {
                                 Text(
                                   'Guest User',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: colors.onPrimaryContainer,
                                     fontSize: 20,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -234,7 +235,7 @@ class _HomeState extends State<Home> {
                                 Text(
                                   'No Email Mentioned',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: colors.onPrimaryContainer,
                                     fontSize: 14,
                                   ),
                                 ),
@@ -281,7 +282,7 @@ class _HomeState extends State<Home> {
                         },
                       ),
                     ListTile(
-                      leading: Icon(Icons.network_check, color: Colors.orange),
+                      leading: Icon(Icons.network_check, color: colors.primary),
                       title: Text('Connectivity Test'),
                       onTap: () {
                         Navigator.pop(context);
@@ -345,7 +346,6 @@ class _HomeState extends State<Home> {
                                     style: TextStyle(
                                       color: Colors.black,
                                       fontSize: 17,
-                                      fontFamily: "Roboto",
                                       fontWeight: FontWeight.w400,
                                     ),
                                     textAlign: TextAlign.start,
@@ -381,7 +381,7 @@ class _HomeState extends State<Home> {
                       
                       // Latest Books Section
                       if (latestBooks.isNotEmpty) ...[
-                        BookSection(title: 'LATEST BOOKS', books: latestBooks),
+                        BookSection(title: 'Latest books', books: latestBooks),
                         Center(
                           child: ElevatedButton(
                             onPressed: () {
@@ -391,7 +391,6 @@ class _HomeState extends State<Home> {
                               );
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange, 
                               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
@@ -399,7 +398,7 @@ class _HomeState extends State<Home> {
                             ),
                             child: Text(
                               'View More',
-                              style: TextStyle(color: Colors.white, fontSize: 16),
+                              style: TextStyle(fontSize: 16),
                             ),
                           ),
                         ),
@@ -419,7 +418,7 @@ class _HomeState extends State<Home> {
 
                       // Exchange Books Section  
                       if (exchangeBooks.isNotEmpty) ...[
-                        BookSection(title: 'EXCHANGE BOOKS', books: exchangeBooks),
+                        BookSection(title: 'Books to exchange', books: exchangeBooks),
                         Center(
                           child: ElevatedButton(
                             onPressed: () {
@@ -429,7 +428,6 @@ class _HomeState extends State<Home> {
                               );
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange, 
                               padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
@@ -437,7 +435,7 @@ class _HomeState extends State<Home> {
                             ),
                             child: Text(
                               'View More',
-                              style: TextStyle(color: Colors.white, fontSize: 16),
+                              style: TextStyle(fontSize: 16),
                             ),
                           ),
                         ),

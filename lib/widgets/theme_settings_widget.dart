@@ -38,7 +38,7 @@ class ThemeSettingsWidget extends StatelessWidget {
               },
               secondary: Icon(
                 Icons.settings_system_daydream,
-                color: Theme.of(context).primaryColor,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
 
@@ -51,7 +51,7 @@ class ThemeSettingsWidget extends StatelessWidget {
                 onChanged: (_) => themeManager.toggleTheme(),
                 secondary: Icon(
                   themeManager.isDarkMode ? Icons.dark_mode : Icons.light_mode,
-                  color: Theme.of(context).primaryColor,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
 
@@ -62,7 +62,7 @@ class ThemeSettingsWidget extends StatelessWidget {
                 subtitle: const Text('Controlled by system settings'),
                 leading: Icon(
                   themeManager.isDarkMode ? Icons.dark_mode : Icons.light_mode,
-                  color: Theme.of(context).primaryColor,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
                 trailing: Switch(
                   value: themeManager.isDarkMode,

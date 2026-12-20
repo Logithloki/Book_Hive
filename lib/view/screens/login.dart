@@ -93,6 +93,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -122,7 +124,7 @@ class _LoginPageState extends State<LoginPage> {
                   duration: Duration(milliseconds: 1000),
                   child: Text(
                     "Login",
-                    style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+                    style: theme.textTheme.headlineMedium,
                   ),
                 ),
                 SizedBox(height: 10),
@@ -130,7 +132,9 @@ class _LoginPageState extends State<LoginPage> {
                   duration: Duration(milliseconds: 1200),
                   child: Text(
                     "Login to your account",
-                    style: TextStyle(fontSize: 15, color: Colors.grey[700]),
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 SizedBox(height: 20),
@@ -196,7 +200,8 @@ class _LoginPageState extends State<LoginPage> {
                       minWidth: double.infinity,
                       height: 60,
                       onPressed: _isLoading ? null : _login,
-                      color: Colors.greenAccent,
+                      color: colors.primary,
+                      textColor: colors.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(50)),
@@ -205,7 +210,7 @@ class _LoginPageState extends State<LoginPage> {
                               height: 20,
                               width: 20,
                               child: CircularProgressIndicator(
-                                color: Colors.white,
+                                color: colors.primary,
                                 strokeWidth: 2,
                               ),
                             )
@@ -235,7 +240,6 @@ class _LoginPageState extends State<LoginPage> {
                         child: Text(
                           'Register',
                           style: TextStyle(
-                              fontFamily: 'Roboto',
                               fontWeight: FontWeight.w400,
                               fontSize: 16),
                         ),

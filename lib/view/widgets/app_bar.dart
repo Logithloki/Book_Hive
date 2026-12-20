@@ -1,7 +1,5 @@
 // ignore_for_file: prefer_const_constructors, prefer_const_constructors_in_immutables, use_key_in_widget_constructors
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:book_store/themes/theme_manager.dart';
 
 class CustomResponsiveAppBar extends StatelessWidget
     implements PreferredSizeWidget {
@@ -18,15 +16,14 @@ class CustomResponsiveAppBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
-    final themeManager = Provider.of<ThemeManager>(context);
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     var isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     return AppBar(
       automaticallyImplyLeading: false,
-      backgroundColor: themeManager
-          .currentTheme.appBarTheme.backgroundColor, // Dynamic theme applied
       elevation: 0,
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -41,8 +38,7 @@ class CustomResponsiveAppBar extends StatelessWidget
               Text(
                 'BOOK HIVE',
                 style: TextStyle(
-                  color: themeManager.currentTheme.appBarTheme
-                      .foregroundColor, 
+                  color: colors.onSurface,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                 ),
@@ -59,12 +55,7 @@ class CustomResponsiveAppBar extends StatelessWidget
                       onPressed: () {
                         if (onTap != null) onTap!(0);
                       },
-                      child: Text(
-                        'Home',
-                        style: TextStyle(
-                            color: themeManager.currentTheme.iconTheme
-                                .color), 
-                      ),
+                      child: Text('Home'),
                     ),
                   ),
                 if (selectedIndex != 3)
@@ -74,12 +65,7 @@ class CustomResponsiveAppBar extends StatelessWidget
                       onPressed: () {
                         if (onTap != null) onTap!(3);
                       },
-                      child: Text(
-                        'About',
-                        style: TextStyle(
-                            color: themeManager.currentTheme.iconTheme
-                                .color), 
-                      ),
+                      child: Text('About'),
                     ),
                   ),
               ],
@@ -90,16 +76,13 @@ class CustomResponsiveAppBar extends StatelessWidget
               child: TextField(
                 decoration: InputDecoration(
                   hintText: 'Search',
-                  prefixIcon: Icon(Icons.search,
-                      color: themeManager.currentTheme.iconTheme
-                          .color), 
+                  prefixIcon: Icon(Icons.search, color: colors.onSurfaceVariant),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30.0),
                     borderSide: BorderSide.none,
                   ),
                   filled: true,
-                  fillColor: themeManager.currentTheme
-                      .scaffoldBackgroundColor, 
+                  fillColor: colors.surfaceContainer,
                   contentPadding: EdgeInsets.symmetric(vertical: 0),
                 ),
               ),
@@ -111,7 +94,7 @@ class CustomResponsiveAppBar extends StatelessWidget
         if (!isLandscape) 
           Builder(builder: (context) {
             return IconButton(
-              icon: Icon(Icons.menu, color: Colors.orange),
+              icon: Icon(Icons.menu, color: colors.primary),
               onPressed: () {
                 Scaffold.of(context).openDrawer(); 
               },
@@ -119,14 +102,14 @@ class CustomResponsiveAppBar extends StatelessWidget
           }),
         if (selectedIndex != 1) 
           IconButton(
-            icon: Icon(Icons.person, color: Colors.orange),
+            icon: Icon(Icons.person, color: colors.primary),
             onPressed: () {
               if (onTap != null) onTap!(1); 
             },
           ),
         if (selectedIndex != 2) 
           IconButton(
-            icon: Icon(Icons.shopping_cart, color: Colors.orange),
+            icon: Icon(Icons.shopping_cart, color: colors.primary),
             onPressed: () {
               if (onTap != null) onTap!(2); 
             },
