@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 class ThemeManager extends ChangeNotifier {
-  static const _plum = Color(0xFF633D58);
-  static const _cream = Color(0xFFFBF7F1);
-  static const _darkBackground = Color(0xFF1B151B);
+  static const _burntOrange = Color(0xFFA5480E);
+  static const _cream = Color(0xFFFFF8EC);
+  static const _darkBackground = Color(0xFF20180F);
   static const _interfaceFont = 'IBM Plex Sans';
   static const _displayFont = 'Source Serif 4';
   static const cornerRadius = 16.0;
@@ -39,22 +39,22 @@ class ThemeManager extends ChangeNotifier {
     final dark = brightness == Brightness.dark;
     final background = dark ? _darkBackground : _cream;
     final scheme = ColorScheme.fromSeed(
-      seedColor: _plum,
+      seedColor: _burntOrange,
       brightness: brightness,
-      primary: dark ? const Color(0xFFE9BEDB) : _plum,
-      onPrimary: dark ? const Color(0xFF372033) : const Color(0xFFFFF8FC),
+      primary: dark ? const Color(0xFFFFC468) : _burntOrange,
+      onPrimary: dark ? const Color(0xFF3A2308) : const Color(0xFFFFFCF4),
       primaryContainer:
-          dark ? const Color(0xFF4C3247) : const Color(0xFFF1E2ED),
+          dark ? const Color(0xFF593610) : const Color(0xFFFFE3AF),
       onPrimaryContainer:
-          dark ? const Color(0xFFF5DDF0) : const Color(0xFF40263A),
-      secondary: dark ? const Color(0xFFE5B9BD) : const Color(0xFF80535C),
-      onSecondary: dark ? const Color(0xFF44282F) : const Color(0xFFFFF8F7),
-      tertiary: dark ? const Color(0xFFE9B786) : const Color(0xFF805028),
-      onTertiary: dark ? const Color(0xFF422B1A) : const Color(0xFFFFF8F1),
-      surface: dark ? const Color(0xFF251D24) : const Color(0xFFFFFCF8),
-      onSurface: dark ? const Color(0xFFF2E9F0) : const Color(0xFF2D232B),
+          dark ? const Color(0xFFFFE5AE) : const Color(0xFF482805),
+      secondary: dark ? const Color(0xFFE6C18A) : const Color(0xFF765627),
+      onSecondary: dark ? const Color(0xFF38270E) : const Color(0xFFFFFCF4),
+      tertiary: dark ? const Color(0xFFF5AE5F) : const Color(0xFF8E4E12),
+      onTertiary: dark ? const Color(0xFF402502) : const Color(0xFFFFFCF4),
+      surface: dark ? const Color(0xFF2A2015) : const Color(0xFFFFFDF8),
+      onSurface: dark ? const Color(0xFFF6E9D7) : const Color(0xFF302315),
       onSurfaceVariant:
-          dark ? const Color(0xFFCDBEC8) : const Color(0xFF685C65),
+          dark ? const Color(0xFFD7C2A7) : const Color(0xFF6D5B47),
     );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(cornerRadius),
