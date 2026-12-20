@@ -104,7 +104,8 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Scaffold(
       appBar: CustomResponsiveAppBar(
         selectedIndex: selectedIndex,
@@ -317,65 +318,57 @@ class _HomeState extends State<Home> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Stack(
-                        clipBehavior: Clip.none, 
-                        children: [
-                          Container(
-                            height: MediaQuery.of(context).orientation ==
-                                    Orientation.portrait
-                                ? MediaQuery.of(context).size.height * 0.45 
-                                : MediaQuery.of(context).size.height * 0.5, 
-                            width: MediaQuery.of(context).size.width / 1.3,
-                            padding: EdgeInsets.all(16.0), 
-                            decoration: BoxDecoration(
-                              color: Color.fromARGB(255, 255, 150, 52), 
-                              borderRadius: BorderRadius.circular(12.0), 
-                            ),
-                          ),
-                          Row(
-                            children: [
-                              Expanded(
-                                flex: 1, 
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16.0),
-                                  child: Text(
-                                    'BOOK HIVE\nBookHive is a community-driven platform where users can '
-                                    'buy, sell, trade, and rent new or used books. Whether you\'re looking '
-                                    'to pass on your favorite reads, find a rare title, or rent textbooks, '
-                                    'BookHive makes it easy to connect with book lovers.',
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                    textAlign: TextAlign.start,
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final copy = Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Find your next read',
+                                  style: theme.textTheme.headlineMedium?.copyWith(
+                                    color: colors.onPrimaryContainer,
                                   ),
                                 ),
-                              ),
-                              Positioned(
-                                left: MediaQuery.of(context).orientation ==
-                                        Orientation.portrait
-                                    ? MediaQuery.of(context).size.width / 2.5 
-                                    : MediaQuery.of(context).size.width / 3, 
-                                top: MediaQuery.of(context).orientation ==
-                                        Orientation.portrait
-                                    ? MediaQuery.of(context).size.height / 6 
-                                    : MediaQuery.of(context).size.height / 8, 
-                                child: Container(
-                                  width: MediaQuery.of(context).size.width / 2, 
-                                  height: MediaQuery.of(context).size.height / 3, 
-                                  decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                      image: AssetImage('assets/images/homepage.jpg'), 
-                                      fit: BoxFit.cover,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12.0),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Browse books to buy, rent, or exchange.',
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    color: colors.onPrimaryContainer,
                                   ),
                                 ),
+                              ],
+                            );
+                            final photo = ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.asset(
+                                'assets/images/homepage.jpg',
+                                width: double.infinity,
+                                height: 170,
+                                fit: BoxFit.cover,
+                                excludeFromSemantics: true,
                               ),
-                            ],
-                          ),
-                        ],
+                            );
+                            if (constraints.maxWidth < 600) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [copy, const SizedBox(height: 16), photo],
+                              );
+                            }
+                            return Row(
+                              children: [
+                                Expanded(child: copy),
+                                const SizedBox(width: 24),
+                                Expanded(child: photo),
+                              ],
+                            );
+                          },
+                        ),
                       ),
                       SizedBox(height: 30), 
                       
@@ -462,7 +455,6 @@ class _HomeState extends State<Home> {
             MaterialPageRoute(builder: (context) => AddBookPage()),
           );
         },
-        backgroundColor: Color.fromARGB(255, 255, 155, 24),
         child: Icon(Icons.add),
       ),
     );

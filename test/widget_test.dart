@@ -1,6 +1,7 @@
 import 'package:book_store/main.dart';
 import 'package:book_store/themes/theme_manager.dart';
 import 'package:book_store/view/screens/get_started.dart';
+import 'package:book_store/view/screens/home.dart';
 import 'package:book_store/view/screens/login.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +50,21 @@ void main() {
 
     expect(find.byType(LoginPage), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the marketplace home renders on desktop and phone',
+      (tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    for (final size in [const Size(1280, 800), const Size(360, 700)]) {
+      await tester.binding.setSurfaceSize(size);
+      await tester.pumpWidget(
+        MaterialApp(theme: ThemeManager.lightTheme, home: const Home()),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Find your next read'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
   });
 
   testWidgets('public preview finishes without collecting sign-in information',
