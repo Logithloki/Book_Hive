@@ -38,4 +38,6 @@ Flutter changes live in [Book_Hive](https://github.com/Logithloki/Book_Hive/tree
 
 ## Deployment status
 
-The web preview runs onboarding. Sign-in, the catalog, and uploads require an authorized HTTPS Laravel deployment with SQL for users, MongoDB for listings and carts, and persistent cover storage. The app build uses that API only when `API_BASE_URL` is configured.
+The public Vercel preview runs onboarding from Flutter commit `19300ca`. [Open BookHive](https://bookhive-logith.vercel.app/).
+
+Sign-in, the catalog, and uploads require an authorized HTTPS Laravel deployment with SQL for users, MongoDB for listings and carts, and persistent cover storage. The app build uses that API only when `API_BASE_URL` is configured.

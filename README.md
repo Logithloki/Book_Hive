@@ -6,6 +6,8 @@ BookHive is a Flutter book marketplace for readers in Sri Lanka. The client uses
 
 The interface uses burnt orange on cream in light mode and honey gold on espresso in dark mode. IBM Plex Sans and Source Serif 4 ship with the app.
 
+[Open the public onboarding preview](https://bookhive-logith.vercel.app/).
+
 ![BookHive onboarding in a desktop browser](docs/screenshots/bookhive-onboarding-desktop.png)
 
 [Phone-sized dark-mode screenshot](docs/screenshots/bookhive-onboarding-mobile.png)
@@ -13,7 +15,7 @@ The interface uses burnt orange on cream in light mode and honey gold on espress
 ## Development
 
 1. Use Flutter 3.50.3 for the current branch and install the Android SDK if building an APK.
-2. Set up the [Laravel backend](https://github.com/Logithloki/Book_Store) with isolated development databases and HTTPS. Set `BOOKHIVE_WEB_ORIGINS` on the API to the HTTPS origins allowed to run the browser client.
+2. Set up the [Laravel backend](https://github.com/Logithloki/Book_Store/tree/feature/bookhive-2.0) with isolated development databases and HTTPS. Set `BOOKHIVE_WEB_ORIGINS` on the API to the HTTPS origins allowed to run the browser client.
 3. Run `flutter pub get`. Set `API_BASE_URL` to your verified HTTPS Laravel URL ending in `/api` and pass it as a Dart define.
 
 ```powershell
