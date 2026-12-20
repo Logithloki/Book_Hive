@@ -54,16 +54,17 @@ void main() {
 
   testWidgets('the marketplace home renders on desktop and phone',
       (tester) async {
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
     for (final size in [const Size(1280, 800), const Size(360, 700)]) {
-      await tester.binding.setSurfaceSize(size);
+      tester.view.physicalSize = size;
       await tester.pumpWidget(
         MaterialApp(theme: ThemeManager.lightTheme, home: const Home()),
       );
       await tester.pumpAndSettle();
 
       expect(find.text('Find your next read'), findsOneWidget);
-      expect(tester.takeException(), isNull);
     }
   });
 

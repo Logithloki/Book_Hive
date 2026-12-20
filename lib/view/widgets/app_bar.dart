@@ -18,6 +18,7 @@ class CustomResponsiveAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final showWordmark = MediaQuery.sizeOf(context).width >= 420;
 
     var isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
@@ -32,17 +33,21 @@ class CustomResponsiveAppBar extends StatelessWidget
             children: [
               Image.asset(
                 'assets/images/logo.jpg',
+                width: 24,
                 height: 24,
+                semanticLabel: showWordmark ? null : 'BookHive',
               ),
-              SizedBox(width: 8),
-              Text(
-                'BOOK HIVE',
-                style: TextStyle(
-                  color: colors.onSurface,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+              if (showWordmark) ...[
+                SizedBox(width: 8),
+                Text(
+                  'BOOK HIVE',
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
           if (isLandscape)
@@ -72,7 +77,7 @@ class CustomResponsiveAppBar extends StatelessWidget
             ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              padding: EdgeInsets.symmetric(horizontal: showWordmark ? 16 : 8),
               child: TextField(
                 decoration: InputDecoration(
                   hintText: 'Search',
